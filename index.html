@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة تنظيف المطبخ الدوري</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="نظام المطبخ">
+    <link rel="manifest" href="data:application/manifest+json;base64,ewogICJuYW1lIjogIm5pemFtIGFsbWF0YmFraCIsCiAgInNob3J0X25hbWUiIjogIsmG2LgYp9mFINin2YTZhdis2K7ZiiIsCiAgInN0YXJ0X3VybCI6ICIuLyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y0ZjdmNiIsCiAgInRoZW1lX2NvbG9yIjogIiMxMTk5OGUiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICJodHRwczovL2Nkbi1pY29ucy1wbmcuZmxhdGljb24uY29tLzUxMi8yOTM0LzI5MzQzMDYucG5nIiwKICAgICAgInNpemVzIjogIjUxMng1MTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9wbmciCiAgICB9CiAgXQp9">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, sans-serif; color: #333; padding-bottom: 40px; }
+        .main-header { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; padding: 25px 0; margin-bottom: 25px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .display-card { border: 2px solid #11998e !important; background-color: #fdfdfd; }
+        .display-header { background-color: #11998e !important; color: white; font-weight: bold; font-size: 1.1rem; border-top-left-radius: 13px !important; border-top-right-radius: 13px !important; }
+        .btn-whatsapp { background-color: #25D366; color: white; font-weight: bold; border: none; padding: 10px 20px; border-radius: 10px; }
+        .btn-whatsapp:hover { background-color: #20ba56; color: white; }
+        
+        .custom-card-list { display: flex; flex-direction: column; gap: 12px; }
+        .boy-row-card { background: white; border-radius: 12px; padding: 15px; border-right: 5px solid #6c757d; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; }
+        .boy-row-card.active-today { border-right-color: #11998e; background-color: #e8f7f0; }
+        .boy-info { display: flex; flex-direction: column; text-align: right; }
+        .boy-name { font-size: 1.1rem; font-weight: bold; color: #222; }
+        .boy-date { font-size: 0.9rem; color: #0d6efd; font-weight: 600; margin-top: 2px; }
+        .badge-status { font-size: 0.85rem; padding: 6px 12px; border-radius: 30px; }
+        .bg-work { background-color: #d1e7dd; color: #0f5132; }
+        .bg-waiting { background-color: #e2e3e5; color: #41464b; }
+        .admin-only { display: none !important; }
+
+        .desktop-table { display: none; }
+        @media (min-width: 768px) {
+            .desktop-table { display: table; }
+            .mobile-cards { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-header text-center">
+        <div class="container">
+            <h1 class="fw-bold fs-3"><i class="bi bi-shield-lock-fill"></i> نظام تنظيف المطبخ الدوري</h1>
+            <p class="small mb-0">لوحة العرض العامة والتطبيق المعتمد للشباب</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card display-card text-center">
+            <div class="card-header display-header">
+                <i class="bi bi-calendar-check-fill"></i> حالة المطبخ والمسؤول الحالي
+            </div>
+            <div class="card-body py-4">
+                <h6 class="text-muted mb-1">المسؤول عن تنظيف المطبخ اليوم:</h6>
+                <p id="current-cleaner" class="card-text fs-2 fw-bold text-success my-2">جاري الحساب...</p>
+                <p class="text-muted mb-0">يوم غدٍ إن شاء الله: <span id="next-cleaner" class="fw-bold text-dark">...</span></p>
+            </div>
+        </div>
+
+        <div class="card border-success admin-only" id="quick-actions-card">
+            <div class="card-header bg-success text-white fw-bold small">
+                <i class="bi bi-lightning-fill"></i> لوحة التحكم الفوري بالجدول (حصرًا للمدير)
+            </div>
+            <div class="card-body text-center py-3 d-flex flex-column gap-2 justify-content-center">
+                <button class="btn btn-success fw-bold" onclick="confirmCleaningDone()">
+                    <i class="bi bi-check-circle-fill"></i> تم التنظيف بنجاح (اليوم التالي)
+                </button>
+                <button class="btn btn-warning fw-bold text-dark" onclick="skipCurrentAbsentBoy()">
+                    <i class="bi bi-person-x-fill"></i> الشخص غائب (تخطي للتالي)
+                </button>
+                <button class="btn btn-info fw-bold text-dark" onclick="openSwapModal()">
+                    <i class="bi bi-arrow-left-right"></i> تبديل دور اليوم طارئاً
+                </button>
+                <button class="btn btn-whatsapp fw-bold" onclick="shareToWhatsApp()">
+                    <i class="bi bi-whatsapp"></i> إرسال التنبيه لجروب الواتساب
+                </button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h4 class="fw-bold mb-3 text-secondary fs-5"><i class="bi bi-people-fill"></i> مواعيد وتواريخ تنظيف الشباب القادمة</h4>
+            <div class="mobile-cards custom-card-list" id="boys-cards-mobile"></div>
+
+            <table class="table table-hover align-middle text-center desktop-table">
+                <thead>
+                    <tr class="table-light">
+                        <th>التسلسل</th>
+                        <th>الاسم</th>
+                        <th>تاريخ يوم التنظيف</th>
+                        <th>حالة اليوم</th>
+                        <th class="admin-only">إجراءات الحذف</th>
+                    </tr>
+                </thead>
+                <tbody id="boys-table-body"></tbody>
+            </table>
+        </div>
+
+        <div class="card bg-light border-dark">
+            <div class="card-header bg-dark fw-bold text-white small" id="admin-header-title" style="user-select: none;" onclick="handleHeaderClick()">
+                <i class="bi bi-lock-fill"></i> الإعدادات ولوحة الإدارة الآمنة
+            </div>
+            <div class="card-body">
+                <div id="admin-login-section" class="text-center py-1">
+                    <div class="input-group mb-2" style="max-width: 350px; margin: 0 auto;">
+                        <input type="password" id="admin-password" class="form-control form-control-sm" placeholder="أدخل رمز المدير السري...">
+                        <button class="btn btn-dark btn-sm" onclick="verifyAdmin()">دخول</button>
+                    </div>
+                </div>
+                
+                <div id="admin-controls-section" class="d-none">
+                    <p class="text-success text-center fw-bold small mb-3"><i class="bi bi-shield-check"></i> نمط الإدارة نشط ومحمي</p>
+                    <div class="row g-3 justify-content-center border-bottom pb-3 mb-3 text-start">
+                        <div class="col-12 border-bottom pb-2">
+                            <label class="form-label fw-bold text-secondary small">تاريخ انطلاق الجدول:</label>
+                            <input type="date" id="base-date-input" class="form-control form-control-sm" onchange="updateBaseDate(this.value)">
+                        </div>
+                        <div class="col-12 border-bottom pb-2">
+                            <label class="form-label fw-bold text-secondary small">التحكم يدويًا بالأيام:</label>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-danger btn-sm w-100" onclick="adjustDays(-1)">إرجاع يوم</button>
+                                <button class="btn btn-outline-primary btn-sm w-100" onclick="adjustDays(1)">تقديم يوم</button>
+                            </div>
+                        </div>
+                        <div class="col-12 border-bottom pb-2">
+                            <label class="form-label fw-bold text-secondary small">إضافة شخص جديد:</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="new-boy-name" class="form-control" placeholder="الاسم...">
+                                <button class="btn btn-success" onclick="addBoy()">إضافة</button>
+                            </div>
+                        </div>
+                        <div class="col-12 pb-1">
+                            <label class="form-label fw-bold text-secondary small">تغيير رمز المدير الحالي:</label>
+                            <div class="input-group input-group-sm">
+                                <input type="password" id="new-admin-password" class="form-control" placeholder="الرمز الجديد...">
+                                <button class="btn btn-dark" onclick="changeAdminPassword()">تعديل</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column gap-2 text-center">
+                        <button class="btn btn-outline-dark btn-sm" onclick="exportData()"><i class="bi bi-download"></i> تصدير نسخة احتياطية</button>
+                        <button class="btn btn-outline-dark btn-sm" onclick="document.getElementById('import-file').click()"><i class="bi bi-upload"></i> استيراد نسخة</button>
+                        <input type="file" id="import-file" class="d-none" accept=".json" onchange="importData(event)">
+                        <button class="btn btn-danger btn-sm" onclick="resetSystem()"><i class="bi bi-arrow-clockwise"></i> إعادة ضبط المصنع</button>
+                        <button class="btn btn-secondary btn-sm" onclick="logoutAdmin()">خروج وقفل اللوحة</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="swapModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-info"><h5 class="modal-title fw-bold fs-6">تبديل دور اليوم الحالي فوريًا</h5></div>
+                <div class="modal-body text-start">
+                    <label class="form-label fw-bold text-success small">اختر الشخص البديل المحول له الدور اليوم:</label>
+                    <select id="backup-boy-select" class="form-select form-select-sm"></select>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button class="btn btn-sm btn-info text-dark fw-bold" onclick="executeSwap()">تأكيد التبديل</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uKGV2ZW50KSB7fSk7').catch(function(){});
+        }
+
+        const defaultBoys = ["محمد صادق", "صفاء حسين", "حسن طارق", "حسين أحمد", "علي المرتضى", "حسن عدنان", "يوسف عباس", "منتظر صلاح", "إبراهيم عباس"];
+        let boys = JSON.parse(localStorage.getItem('kitchen_boys_names')) || defaultBoys;
+        let dayOffset = parseInt(localStorage.getItem('kitchen_day_offset')) || 0; 
+        let baseDateStr = localStorage.getItem('kitchen_base_date') || "2026-05-01";
+        let swappedCleanerName = localStorage.getItem('kitchen_swapped_cleaner') || null; 
+        let swappedDayIndex = parseInt(localStorage.getItem('kitchen_swapped_day_index')) || -1;
+        let isAdminLoggedIn = false; 
+
+        // عداد النقرات السريعة للتصليح المخفي
+        let clickCount = 0;
+        let clickTimeout;
+
+        function handleHeaderClick() {
+            clickCount++;
+            clearTimeout(clickTimeout);
+            clickTimeout = setTimeout(() => { clickCount = 0; }, 1000); // يصفر العداد إذا تأخر بالضغط
+
+            if (clickCount === 3) { // إذا ضغط 3 مرات متتالية سريعة
+                clickCount = 0;
+                if(confirm("🔑 إجراء أمني سري: هل تريد تصليح قفل المدير وإرجاع الرمز السري إلى 1234؟")) {
+                    localStorage.setItem('kitchen_admin_password', "1234");
+                    alert("تم تصليح القفل! الرمز السري الحالي عاد إلى 1234.");
+                    calculateTurns();
+                }
+            }
+        }
+
+        function convertArabicNumbers(str) {
+            const arabicNumbers = [/٠/g, /١/g, /٢/g, /٣/g, /٤/g, /٥/g, /٦/g, /٧/g, /٨/g, /٩/g];
+            if (typeof str === 'string') { for (let i = 0; i < 10; i++) { str = str.replace(arabicNumbers[i], i); } }
+            return str;
+        }
+
+        function getAdminPassword() { return localStorage.getItem('kitchen_admin_password') || "1234"; }
+
+        function updateBaseDate(newDate) {
+            if(!newDate) return;
+            baseDateStr = newDate; dayOffset = 0;
+            swappedCleanerName = null; swappedDayIndex = -1;
+            localStorage.removeItem('kitchen_swapped_cleaner'); localStorage.removeItem('kitchen_swapped_day_index');
+            calculateTurns();
+        }
+
+        function getSystemCurrentDayIndex() {
+            const baseDate = new Date(baseDateStr); const today = new Date();
+            today.setHours(0,0,0,0); baseDate.setHours(0,0,0,0);
+            return Math.floor((today.getTime() - baseDate.getTime()) / 86400000) + dayOffset;
+        }
+
+        function getStatusForDay(dayIndex) {
+            if (boys.length === 0) return { type: "REST", name: "لا توجد أسماء" };
+            if (dayIndex === swappedDayIndex && swappedCleanerName) return { type: "WORK", name: swappedCleanerName };
+            let cycleDay = ((dayIndex % 4) + 4) % 4; let completedCycles = Math.floor(dayIndex / 4);
+            if (cycleDay === 0 || cycleDay === 1) {
+                let cleanerIndex = ((completedCycles * 2 + cycleDay) % boys.length + boys.length) % boys.length;
+                return { type: "WORK", name: boys[cleanerIndex] };
+            } return { type: "REST", name: "استراحة عامة ☕" };
+        }
+
+        function formatDate(date) {
+            let d = new Date(date), month = '' + (d.getMonth() + 1), day = '' + d.getDate(), year = d.getFullYear();
+            if (month.length < 2) month = '0' + month; if (day.length < 2) day = '0' + day;
+            return [year, month, day].join('-');
+        }
+
+        function calculateTurns() {
+            localStorage.setItem('kitchen_boys_names', JSON.stringify(boys));
+            localStorage.setItem('kitchen_day_offset', dayOffset);
+            localStorage.setItem('kitchen_base_date', baseDateStr);
+            if(document.getElementById('base-date-input')) document.getElementById('base-date-input').value = baseDateStr;
+
+            let currentDayIndex = getSystemCurrentDayIndex();
+            let todayStatus = getStatusForDay(currentDayIndex);
+            let tomorrowStatus = getStatusForDay(currentDayIndex + 1);
+
+            document.getElementById('current-cleaner').innerText = todayStatus.type === "WORK" ? `🧼 الدور اليوم على: ${todayStatus.name}` : todayStatus.name;
+            document.getElementById('current-cleaner').className = todayStatus.type === "WORK" ? "card-text fs-2 fw-bold text-success my-2" : "card-text fs-2 fw-bold text-danger my-2";
+            document.getElementById('next-cleaner').innerText = tomorrowStatus.type === "WORK" ? tomorrowStatus.name : "استراحة عامة ☕";
+
+            let bDates = {}; let checkIndex = currentDayIndex; let assignedCount = 0; let maxSearch = 120;
+            while(assignedCount < boys.length && maxSearch > 0) {
+                let status = getStatusForDay(checkIndex);
+                if(status.type === "WORK" && !bDates[status.name]) {
+                    let d = new Date(baseDateStr); d.setDate(d.getDate() + (checkIndex - dayOffset));
+                    bDates[status.name] = formatDate(d); assignedCount++;
+                }
+                checkIndex++; maxSearch--;
+            }
+
+            const tbody = document.getElementById('boys-table-body'); tbody.innerHTML = "";
+            const mContainer = document.getElementById('boys-cards-mobile'); mContainer.innerHTML = "";
+
+            boys.forEach((name, index) => {
+                let targetDate = bDates[name] || "لم يحدد بعد";
+                let isCurrent = (todayStatus.type === "WORK" && todayStatus.name === name);
+                let statusBadge = isCurrent ? `<span class="badge badge-status bg-work">🧼 مكلف اليوم</span>` : `<span class="badge badge-status bg-waiting">⏱️ بانتظار دوره</span>`;
+
+                let row = document.createElement('tr');
+                if(isCurrent) row.className = "table-success";
+                let actionHTML = isAdminLoggedIn ? `<td><button class="btn btn-sm btn-danger py-0" onclick="deleteBoy(${index})">حذف</button></td>` : '';
+                row.innerHTML = `<td>${index + 1}</td><td class="fw-bold">${name}</td><td class="text-primary fw-bold">${targetDate}</td><td>${statusBadge}</td>${actionHTML}`;
+                tbody.appendChild(row);
+
+                let card = document.createElement('div');
+                card.className = isCurrent ? "boy-row-card active-today" : "boy-row-card";
+                let deleteBtnHTML = isAdminLoggedIn ? `<button class="btn btn-sm btn-danger ms-2" onclick="deleteBoy(${index})"><i class="bi bi-trash"></i></button>` : '';
+                card.innerHTML = `
+                    <div class="boy-info">
+                        <span class="boy-name">${index + 1}. ${name}</span>
+                        <span class="boy-date"><i class="bi bi-calendar3"></i> موعده: ${targetDate}</span>
+                    </div>
+                    <div class="d-flex align-items-center">${statusBadge} ${deleteBtnHTML}</div>
+                `;
+                mContainer.appendChild(card);
+            });
+            toggleAdminElements();
+        }
+
+        function confirmCleaningDone() { if(confirm("هل تؤكد إتمام عملية التنظيف اليوم؟")) { dayOffset += 1; calculateTurns(); } }
+        function skipCurrentAbsentBoy() { if(confirm("هل تريد تخطي الشخص الحالي؟")) { dayOffset += 1; calculateTurns(); } }
+        
+        function openSwapModal() {
+            let todayStatus = getStatusForDay(getSystemCurrentDayIndex());
+            if(todayStatus.type === "REST") { alert("اليوم استراحة عامة!"); return; }
+            const select = document.getElementById('backup-boy-select'); select.innerHTML = "";
+            boys.forEach(name => { if(name !== todayStatus.name) { let opt = document.createElement('option'); opt.value = name; opt.innerText = name; select.appendChild(opt); } });
+            new bootstrap.Modal(document.getElementById('swapModal')).show();
+        }
+
+        function executeSwap() {
+            swappedCleanerName = document.getElementById('backup-boy-select').value;
+            swappedDayIndex = getSystemCurrentDayIndex();
+            localStorage.setItem('kitchen_swapped_cleaner', swappedCleanerName); localStorage.setItem('kitchen_swapped_day_index', swappedDayIndex);
+            bootstrap.Modal.getInstance(document.getElementById('swapModal')).hide(); calculateTurns();
+        }
+
+        function exportData() {
+            let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ boys, dayOffset, baseDateStr }));
+            let dl = document.createElement('a'); dl.setAttribute("href", dataStr); dl.setAttribute("download", "kitchen_backup.json"); dl.click();
+        }
+
+        function importData(event) {
+            let reader = new FileReader();
+            reader.onload = function(e){
+                let d = JSON.parse(e.target.result);
+                if(d.boys) boys = d.boys; if(d.dayOffset !== undefined) dayOffset = d.dayOffset; if(d.baseDateStr) baseDateStr = d.baseDateStr;
+                calculateTurns(); alert("تم استرجاع البيانات بنجاح!");
+            };
+            reader.readAsText(event.target.files[0]);
+        }
+
+        function verifyAdmin() {
+            let p = convertArabicNumbers(document.getElementById('admin-password').value);
+            if(p === getAdminPassword()) {
+                isAdminLoggedIn = true;
+                document.getElementById('admin-login-section').classList.add('d-none');
+                document.getElementById('admin-controls-section').classList.remove('d-none');
+                calculateTurns();
+            } else { alert("الرمز السري خطأ!"); }
+        }
+
+        function changeAdminPassword() {
+            let p = convertArabicNumbers(document.getElementById('new-admin-password').value.trim());
+            if(p) { localStorage.setItem('kitchen_admin_password', p); document.getElementById('new-admin-password').value = ""; alert("تم تحديث رمز المدير!"); }
+        }
+
+        function adjustDays(n) { dayOffset += n; calculateTurns(); }
+        function addBoy() { let n = document.getElementById('new-boy-name').value.trim(); if(n){ boys.push(n); document.getElementById('new-boy-name').value = ""; calculateTurns(); } }
+        function deleteBoy(i) { if(confirm("هل أنت متأكد؟")) { boys.splice(i, 1); calculateTurns(); } }
+        function logoutAdmin() { isAdminLoggedIn = false; document.getElementById('admin-password').value = ""; document.getElementById('admin-login-section').classList.remove('d-none'); document.getElementById('admin-controls-section').classList.add('d-none'); calculateTurns(); }
+
+        function toggleAdminElements() {
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.style.setProperty('display', isAdminLoggedIn ? 'block' : 'none', 'important');
+                if((el.tagName === 'TH' || el.tagName === 'TD') && isAdminLoggedIn) el.style.setProperty('display', 'table-cell', 'important');
+            });
+        }
+
+        function shareToWhatsApp() {
+            let todayText = document.getElementById('current-cleaner').innerText;
+            let tomorrowText = document.getElementById('next-cleaner').innerText;
+            let message = `📋 *تذكير رسمي بجدول المطبخ* 📋\n\n🧼 *${todayText}*\n⏳ يوم غدٍ إن شاء الله: *${tomorrowText}*\n\nيرجى فتح التطبيق لمتابعة مواعيدكم القادمة! ✨`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function resetSystem() {
+            if(confirm("هل تريد تصفير النظام كاملاً؟")) {
+                boys = [...defaultBoys]; dayOffset = 0; baseDateStr = "2026-05-01"; swappedCleanerName = null; swappedDayIndex = -1;
+                localStorage.removeItem('kitchen_admin_password'); calculateTurns(); logoutAdmin();
+            }
+        }
+
+        window.onload = calculateTurns;
+    </script>
+</body>
+</html>
