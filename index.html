@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام إدارة تنظيف المطبخ الدوري</title>
+    <title>نظام إدارة تنظيف المطبخ الدوري السحابي</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="نظام المطبخ">
-    <link rel="manifest" href="data:application/manifest+json;base64,ewogICJuYW1lIjogIm5pemFtIGFsbWF0YmFraCIsCiAgInNob3J0X25hbWUiIjogIsmG2LgYp9mFINin2YTZhdis2K7ZiiIsCiAgInN0YXJ0X3VybCI6ICIuLyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y0ZjdmNiIsCiAgInRoZW1lX2NvbG9yIjogIiMxMTk5OGUiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICJodHRwczovL2Nkbi1pY29ucy1wbmcuZmxhdGljb24uY29tLzUxMi8yOTM0LzI5MzQzMDYucG5nIiwKICAgICAgInNpemVzIjogIjUxMng1MTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9wbmciCiAgICB9CiAgXQp9">
+    <link rel="manifest" href="data:application/manifest+json;base64,ewogICJuYW1lIjogIm5pemFtIGFsbWF0YmFraCIsCiAgInNob3J0X25hbWUiIjogIsmG2LgYp9mFINin2YTZhdis2K7ZiiIsCiAgInN0YXJ0X3VybCI6ICIuLyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y0ZjdmNiIsCiAgInRoZW1lX2NvbG9yIjogIiMxMT95OGUiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICJodHRwczovL2Nkbi1pY29ucy1wbmcuZmxhdGljb24uY29tLzUxMi8yOTM0LzI5MzQzMDYucG5nIiwKICAgICAgInNpemVzIjogIjUxMng1MTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9wbmciCiAgICB9CiAgXQp9">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
@@ -33,18 +33,18 @@
         .admin-only { display: none !important; }
 
         .desktop-table { display: none; }
-        @media (min-width: 768px) {
-            .desktop-table { display: table; }
-            .mobile-cards { display: none; }
-        }
+        @media (min-width: 768px) { .desktop-table { display: table; } .mobile-cards { display: none; } }
+        #sync-badge { font-size: 0.8rem; position: fixed; bottom: 10px; left: 10px; z-index: 9999; border-radius: 20px; padding: 5px 10px; }
     </style>
 </head>
 <body>
 
+    <div id="sync-badge" class="badge bg-secondary"><i class="bi bi-cloud-arrow-up-fill"></i> جاري المزامنة السحابية...</div>
+
     <div class="main-header text-center">
         <div class="container">
-            <h1 class="fw-bold fs-3"><i class="bi bi-shield-lock-fill"></i> نظام تنظيف المطبخ الدوري</h1>
-            <p class="small mb-0">لوحة العرض العامة والتطبيق المعتمد للشباب</p>
+            <h1 class="fw-bold fs-3"><i class="bi bi-shield-lock-fill"></i> نظام تنظيف المطبخ السحابي</h1>
+            <p class="small mb-0">تحديث فوري ومتزامن عند جميع الشباب تلقائيًا</p>
         </div>
     </div>
 
@@ -55,7 +55,7 @@
             </div>
             <div class="card-body py-4">
                 <h6 class="text-muted mb-1">المسؤول عن تنظيف المطبخ اليوم:</h6>
-                <p id="current-cleaner" class="card-text fs-2 fw-bold text-success my-2">جاري الحساب...</p>
+                <p id="current-cleaner" class="card-text fs-2 fw-bold text-success my-2">جاري التحميل من السحابة...</p>
                 <p class="text-muted mb-0">يوم غدٍ إن شاء الله: <span id="next-cleaner" class="fw-bold text-dark">...</span></p>
             </div>
         </div>
@@ -100,7 +100,7 @@
 
         <div class="card bg-light border-dark">
             <div class="card-header bg-dark fw-bold text-white small" id="admin-header-title" style="user-select: none;" onclick="handleHeaderClick()">
-                <i class="bi bi-lock-fill"></i> الإعدادات ولوحة الإدارة الآمنة
+                <i class="bi bi-lock-fill"></i> الإعدادات ولوحة الإدارة الآمنة السحابية
             </div>
             <div class="card-body">
                 <div id="admin-login-section" class="text-center py-1">
@@ -140,10 +140,7 @@
                         </div>
                     </div>
                     <div class="d-flex flex-column gap-2 text-center">
-                        <button class="btn btn-outline-dark btn-sm" onclick="exportData()"><i class="bi bi-download"></i> تصدير نسخة احتياطية</button>
-                        <button class="btn btn-outline-dark btn-sm" onclick="document.getElementById('import-file').click()"><i class="bi bi-upload"></i> استيراد نسخة</button>
-                        <input type="file" id="import-file" class="d-none" accept=".json" onchange="importData(event)">
-                        <button class="btn btn-danger btn-sm" onclick="resetSystem()"><i class="bi bi-arrow-clockwise"></i> إعادة ضبط المصنع</button>
+                        <button class="btn btn-danger btn-sm" onclick="resetSystem()"><i class="bi bi-arrow-clockwise"></i> إعادة ضبط مصنع السيرفر</button>
                         <button class="btn btn-secondary btn-sm" onclick="logoutAdmin()">خروج وقفل اللوحة</button>
                     </div>
                 </div>
@@ -167,205 +164,21 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('data:text/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uKGV2ZW50KSB7fSk7').catch(function(){});
-        }
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        const defaultBoys = ["محمد صادق", "صفاء حسين", "حسن طارق", "حسين أحمد", "علي المرتضى", "حسن عدنان", "يوسف عباس", "منتظر صلاح", "إبراهيم عباس"];
-        let boys = JSON.parse(localStorage.getItem('kitchen_boys_names')) || defaultBoys;
-        let dayOffset = parseInt(localStorage.getItem('kitchen_day_offset')) || 0; 
-        let baseDateStr = localStorage.getItem('kitchen_base_date') || "2026-05-01";
-        let swappedCleanerName = localStorage.getItem('kitchen_swapped_cleaner') || null; 
-        let swappedDayIndex = parseInt(localStorage.getItem('kitchen_swapped_day_index')) || -1;
-        let isAdminLoggedIn = false; 
+        // تم دمج معلومات الـ Config الخاصة بمشروعك بنجاح هنا:
+        const firebaseConfig = {
+          apiKey: "AIzaSyDXu_cZPC2IX6vUYO4ju5K4RTJ-G_HCzjY",
+          authDomain: "kitchen-system-dc57b.firebaseapp.com",
+          projectId: "kitchen-system-dc57b",
+          storageBucket: "kitchen-system-dc57b.firebasestorage.app",
+          messagingSenderId: "144724931285",
+          appId: "1:144724931285:web:53af840140af27b5daa85c",
+          measurementId: "G-2MJP5YBFDL"
+        };
 
-        // عداد النقرات السريعة للتصليح المخفي
-        let clickCount = 0;
-        let clickTimeout;
-
-        function handleHeaderClick() {
-            clickCount++;
-            clearTimeout(clickTimeout);
-            clickTimeout = setTimeout(() => { clickCount = 0; }, 1000); // يصفر العداد إذا تأخر بالضغط
-
-            if (clickCount === 3) { // إذا ضغط 3 مرات متتالية سريعة
-                clickCount = 0;
-                if(confirm("🔑 إجراء أمني سري: هل تريد تصليح قفل المدير وإرجاع الرمز السري إلى 1234؟")) {
-                    localStorage.setItem('kitchen_admin_password', "1234");
-                    alert("تم تصليح القفل! الرمز السري الحالي عاد إلى 1234.");
-                    calculateTurns();
-                }
-            }
-        }
-
-        function convertArabicNumbers(str) {
-            const arabicNumbers = [/٠/g, /١/g, /٢/g, /٣/g, /٤/g, /٥/g, /٦/g, /٧/g, /٨/g, /٩/g];
-            if (typeof str === 'string') { for (let i = 0; i < 10; i++) { str = str.replace(arabicNumbers[i], i); } }
-            return str;
-        }
-
-        function getAdminPassword() { return localStorage.getItem('kitchen_admin_password') || "1234"; }
-
-        function updateBaseDate(newDate) {
-            if(!newDate) return;
-            baseDateStr = newDate; dayOffset = 0;
-            swappedCleanerName = null; swappedDayIndex = -1;
-            localStorage.removeItem('kitchen_swapped_cleaner'); localStorage.removeItem('kitchen_swapped_day_index');
-            calculateTurns();
-        }
-
-        function getSystemCurrentDayIndex() {
-            const baseDate = new Date(baseDateStr); const today = new Date();
-            today.setHours(0,0,0,0); baseDate.setHours(0,0,0,0);
-            return Math.floor((today.getTime() - baseDate.getTime()) / 86400000) + dayOffset;
-        }
-
-        function getStatusForDay(dayIndex) {
-            if (boys.length === 0) return { type: "REST", name: "لا توجد أسماء" };
-            if (dayIndex === swappedDayIndex && swappedCleanerName) return { type: "WORK", name: swappedCleanerName };
-            let cycleDay = ((dayIndex % 4) + 4) % 4; let completedCycles = Math.floor(dayIndex / 4);
-            if (cycleDay === 0 || cycleDay === 1) {
-                let cleanerIndex = ((completedCycles * 2 + cycleDay) % boys.length + boys.length) % boys.length;
-                return { type: "WORK", name: boys[cleanerIndex] };
-            } return { type: "REST", name: "استراحة عامة ☕" };
-        }
-
-        function formatDate(date) {
-            let d = new Date(date), month = '' + (d.getMonth() + 1), day = '' + d.getDate(), year = d.getFullYear();
-            if (month.length < 2) month = '0' + month; if (day.length < 2) day = '0' + day;
-            return [year, month, day].join('-');
-        }
-
-        function calculateTurns() {
-            localStorage.setItem('kitchen_boys_names', JSON.stringify(boys));
-            localStorage.setItem('kitchen_day_offset', dayOffset);
-            localStorage.setItem('kitchen_base_date', baseDateStr);
-            if(document.getElementById('base-date-input')) document.getElementById('base-date-input').value = baseDateStr;
-
-            let currentDayIndex = getSystemCurrentDayIndex();
-            let todayStatus = getStatusForDay(currentDayIndex);
-            let tomorrowStatus = getStatusForDay(currentDayIndex + 1);
-
-            document.getElementById('current-cleaner').innerText = todayStatus.type === "WORK" ? `🧼 الدور اليوم على: ${todayStatus.name}` : todayStatus.name;
-            document.getElementById('current-cleaner').className = todayStatus.type === "WORK" ? "card-text fs-2 fw-bold text-success my-2" : "card-text fs-2 fw-bold text-danger my-2";
-            document.getElementById('next-cleaner').innerText = tomorrowStatus.type === "WORK" ? tomorrowStatus.name : "استراحة عامة ☕";
-
-            let bDates = {}; let checkIndex = currentDayIndex; let assignedCount = 0; let maxSearch = 120;
-            while(assignedCount < boys.length && maxSearch > 0) {
-                let status = getStatusForDay(checkIndex);
-                if(status.type === "WORK" && !bDates[status.name]) {
-                    let d = new Date(baseDateStr); d.setDate(d.getDate() + (checkIndex - dayOffset));
-                    bDates[status.name] = formatDate(d); assignedCount++;
-                }
-                checkIndex++; maxSearch--;
-            }
-
-            const tbody = document.getElementById('boys-table-body'); tbody.innerHTML = "";
-            const mContainer = document.getElementById('boys-cards-mobile'); mContainer.innerHTML = "";
-
-            boys.forEach((name, index) => {
-                let targetDate = bDates[name] || "لم يحدد بعد";
-                let isCurrent = (todayStatus.type === "WORK" && todayStatus.name === name);
-                let statusBadge = isCurrent ? `<span class="badge badge-status bg-work">🧼 مكلف اليوم</span>` : `<span class="badge badge-status bg-waiting">⏱️ بانتظار دوره</span>`;
-
-                let row = document.createElement('tr');
-                if(isCurrent) row.className = "table-success";
-                let actionHTML = isAdminLoggedIn ? `<td><button class="btn btn-sm btn-danger py-0" onclick="deleteBoy(${index})">حذف</button></td>` : '';
-                row.innerHTML = `<td>${index + 1}</td><td class="fw-bold">${name}</td><td class="text-primary fw-bold">${targetDate}</td><td>${statusBadge}</td>${actionHTML}`;
-                tbody.appendChild(row);
-
-                let card = document.createElement('div');
-                card.className = isCurrent ? "boy-row-card active-today" : "boy-row-card";
-                let deleteBtnHTML = isAdminLoggedIn ? `<button class="btn btn-sm btn-danger ms-2" onclick="deleteBoy(${index})"><i class="bi bi-trash"></i></button>` : '';
-                card.innerHTML = `
-                    <div class="boy-info">
-                        <span class="boy-name">${index + 1}. ${name}</span>
-                        <span class="boy-date"><i class="bi bi-calendar3"></i> موعده: ${targetDate}</span>
-                    </div>
-                    <div class="d-flex align-items-center">${statusBadge} ${deleteBtnHTML}</div>
-                `;
-                mContainer.appendChild(card);
-            });
-            toggleAdminElements();
-        }
-
-        function confirmCleaningDone() { if(confirm("هل تؤكد إتمام عملية التنظيف اليوم؟")) { dayOffset += 1; calculateTurns(); } }
-        function skipCurrentAbsentBoy() { if(confirm("هل تريد تخطي الشخص الحالي؟")) { dayOffset += 1; calculateTurns(); } }
-        
-        function openSwapModal() {
-            let todayStatus = getStatusForDay(getSystemCurrentDayIndex());
-            if(todayStatus.type === "REST") { alert("اليوم استراحة عامة!"); return; }
-            const select = document.getElementById('backup-boy-select'); select.innerHTML = "";
-            boys.forEach(name => { if(name !== todayStatus.name) { let opt = document.createElement('option'); opt.value = name; opt.innerText = name; select.appendChild(opt); } });
-            new bootstrap.Modal(document.getElementById('swapModal')).show();
-        }
-
-        function executeSwap() {
-            swappedCleanerName = document.getElementById('backup-boy-select').value;
-            swappedDayIndex = getSystemCurrentDayIndex();
-            localStorage.setItem('kitchen_swapped_cleaner', swappedCleanerName); localStorage.setItem('kitchen_swapped_day_index', swappedDayIndex);
-            bootstrap.Modal.getInstance(document.getElementById('swapModal')).hide(); calculateTurns();
-        }
-
-        function exportData() {
-            let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ boys, dayOffset, baseDateStr }));
-            let dl = document.createElement('a'); dl.setAttribute("href", dataStr); dl.setAttribute("download", "kitchen_backup.json"); dl.click();
-        }
-
-        function importData(event) {
-            let reader = new FileReader();
-            reader.onload = function(e){
-                let d = JSON.parse(e.target.result);
-                if(d.boys) boys = d.boys; if(d.dayOffset !== undefined) dayOffset = d.dayOffset; if(d.baseDateStr) baseDateStr = d.baseDateStr;
-                calculateTurns(); alert("تم استرجاع البيانات بنجاح!");
-            };
-            reader.readAsText(event.target.files[0]);
-        }
-
-        function verifyAdmin() {
-            let p = convertArabicNumbers(document.getElementById('admin-password').value);
-            if(p === getAdminPassword()) {
-                isAdminLoggedIn = true;
-                document.getElementById('admin-login-section').classList.add('d-none');
-                document.getElementById('admin-controls-section').classList.remove('d-none');
-                calculateTurns();
-            } else { alert("الرمز السري خطأ!"); }
-        }
-
-        function changeAdminPassword() {
-            let p = convertArabicNumbers(document.getElementById('new-admin-password').value.trim());
-            if(p) { localStorage.setItem('kitchen_admin_password', p); document.getElementById('new-admin-password').value = ""; alert("تم تحديث رمز المدير!"); }
-        }
-
-        function adjustDays(n) { dayOffset += n; calculateTurns(); }
-        function addBoy() { let n = document.getElementById('new-boy-name').value.trim(); if(n){ boys.push(n); document.getElementById('new-boy-name').value = ""; calculateTurns(); } }
-        function deleteBoy(i) { if(confirm("هل أنت متأكد؟")) { boys.splice(i, 1); calculateTurns(); } }
-        function logoutAdmin() { isAdminLoggedIn = false; document.getElementById('admin-password').value = ""; document.getElementById('admin-login-section').classList.remove('d-none'); document.getElementById('admin-controls-section').classList.add('d-none'); calculateTurns(); }
-
-        function toggleAdminElements() {
-            document.querySelectorAll('.admin-only').forEach(el => {
-                el.style.setProperty('display', isAdminLoggedIn ? 'block' : 'none', 'important');
-                if((el.tagName === 'TH' || el.tagName === 'TD') && isAdminLoggedIn) el.style.setProperty('display', 'table-cell', 'important');
-            });
-        }
-
-        function shareToWhatsApp() {
-            let todayText = document.getElementById('current-cleaner').innerText;
-            let tomorrowText = document.getElementById('next-cleaner').innerText;
-            let message = `📋 *تذكير رسمي بجدول المطبخ* 📋\n\n🧼 *${todayText}*\n⏳ يوم غدٍ إن شاء الله: *${tomorrowText}*\n\nيرجى فتح التطبيق لمتابعة مواعيدكم القادمة! ✨`;
-            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
-        }
-
-        function resetSystem() {
-            if(confirm("هل تريد تصفير النظام كاملاً؟")) {
-                boys = [...defaultBoys]; dayOffset = 0; baseDateStr = "2026-05-01"; swappedCleanerName = null; swappedDayIndex = -1;
-                localStorage.removeItem('kitchen_admin_password'); calculateTurns(); logoutAdmin();
-            }
-        }
-
-        window.onload = calculateTurns;
-    </script>
-</body>
-</html>
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const docRef = doc(db, "kitchen
